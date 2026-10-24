@@ -24,19 +24,17 @@ sudo apt install gir1.2-ecal-2.0 gir1.2-edataserver-1.2 gir1.2-ical-3.0
 
 On other distros these bindings usually come with the `evolution-data-server` and `libical` packages.
 
-## Install
+## Install manually
 
 ```sh
-git clone <repo> ~/.local/share/gnome-shell/extensions/my-next-meeting@cowie.me
-cd ~/.local/share/gnome-shell/extensions/my-next-meeting@cowie.me
-glib-compile-schemas schemas/
-```
-
-Log out and back in, then enable it:
-
-```sh
+git clone git@github.com:macowie/gnome-shell-my-next-meeting.git
+cd gnome-shell-my-next-meeting
+make install
 gnome-extensions enable my-next-meeting@cowie.me
 ```
+
+Log out and back in
+
 
 ## Tests
 
