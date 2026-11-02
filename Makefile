@@ -1,9 +1,6 @@
 NAME=my-next-meeting
 
-schemas/gschemas.compiled: schemas/org.gnome.shell.extensions.$(NAME).gschema.xml
-	glib-compile-schemas schemas
-
-$(NAME).zip: schemas/gschemas.compiled
+$(NAME).zip:
 	@mkdir dist
 	@cp -r schemas dist/
 	@cp extension.js prefs.js util.js deps.js dist/
