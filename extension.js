@@ -160,8 +160,7 @@ class Indicator extends PanelMenu.Button {
         ];
         this._applyWidth();
 
-        // Menu is owned by this actor, so the handler dies with it on destroy.
-        this.menu.connect('open-state-changed', (_m, open) => {
+        this._menuHandlerId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open)
                 this._fetch(true);
         });
@@ -375,6 +374,11 @@ export default class MyNextMeetingExtension extends Extension {
     }
 
     disable() {
+        if (this._menuHandlerId) {
+            global.settings.disconnect(this._menuHandlerId);
+            this._menuHandlerId = null;
+        }
+
         this._indicator.destroy();
         this._indicator = null;
     }
