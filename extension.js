@@ -23,6 +23,8 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -350,14 +352,34 @@ class HelpIndicator extends PanelMenu.Button {
         super._init(0.0, _('My Next Meeting'));
         this.add_child(new St.Label({text: _('Attention required'), y_align: Clutter.ActorAlign.CENTER}));
 
-        const info = new PopupMenu.PopupMenuItem(
-            _('My Next Meeting needs the Evolution Data Server calendar libraries.\nInstall them, then log out and back in:'),
-            {reactive: false});
-        info.label.clutter_text.line_wrap = true;
-        this.menu.addMenuItem(info);
-        this.menu.addMenuItem(new PopupMenu.PopupMenuItem(INSTALL_COMMAND, {reactive: false}));
-        this.menu.addAction(_('Copy install command'), () =>
-            St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, INSTALL_COMMAND));
+        let helpDialog = new ModalDialog.ModalDialog({
+            destroyOnClose: false,
+            styleClass: 'my-dialog',
+        });
+        const helpDialogContent = new Dialog.MessageDialogContent({
+            title: 'My Next Meeting: Additional Dependencies',
+            description: _('My Next Meeting requires certain Evolution Data Server libraries.\nInstall them, then log out and back in. On Ubuntu, try:'),
+        });
+        const commandEntry = new St.Entry({
+            text: INSTALL_COMMAND,
+            can_focus: true,
+            style_class: 'my-next-meeting-command',
+        });
+        commandEntry.clutter_text.editable = false;
+        commandEntry.clutter_text.selectable = true;
+        helpDialog.contentLayout.add_child(helpDialogContent);
+        helpDialog.contentLayout.add_child(commandEntry);
+        helpDialog.setButtons([
+            {
+                label: _('Close'),
+                isDefault: true,
+                action: () => helpDialog.close(global.get_current_time()),
+            },
+        ]);
+
+        this.menu.addAction(_('View details'), () => {
+            helpDialog.open(global.get_current_time());
+        });
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem(`${_('Error')}: ${loadError.message}`, {reactive: false}));
     }
 });
